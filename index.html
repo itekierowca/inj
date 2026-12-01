@@ -270,12 +270,47 @@ function updateStartBtn() {
 document.getElementById('inp-name').addEventListener('input', updateStartBtn);
 document.getElementById('inp-pesel').addEventListener('input', updateStartBtn);
 
+// ===================== TEMATY PER KATEGORIA =====================
+const TEMATY_WSPOLNE = new Set([
+  'Bezpieczeństwo ruchu drogowego','Metodyka nauczania','Przepisy ruchu drogowego',
+  'Psychologia 1','Psychologia 2','Psychologia 3','Szkolenie kandydatów',
+  'Proces nauczania 1','Proces nauczania 2','Technika i taktyka jazdy',
+  'Technika kierowania pojazdem i obsługa pojazdu','Wszystkie kategorie',
+  'Omijanie 2','Pierwszeństwo przejazdu','Prędkość 2','Używanie świateł i sygnałów',
+  'Wymijanie 1','Wyprzedzanie 3','Włączanie się do ruchu',
+  'Zachowanie przy znakach drogowych','Program szkolenia 3',
+  'kategorie','przejazdu','ruchu'
+]);
+const TEMATY_KAT = {
+  A: ['Kategoria A 1','Kategoria A 2','Kategoria A 3',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria A',
+      'Program szkolenia kategoria A'],
+  B: ['Kategoria B 1','Kategoria B 2','Kategoria B 3','Kategoria B+E 2',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria B',
+      'Program szkolenia kategoria B','Program szkolenia kategoria B+E'],
+  C: ['Kategoria C 1','Kategoria C 2','Kategoria C 3',
+      'Kategoria C+C+E 1','Kategoria C+C+E 2','Kategoria C+E 2',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria C',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria C+E',
+      'Program szkolenia kategoria C','Program szkolenia kategoria C+E'],
+  D: ['Kategoria D 1','Kategoria D 2','Kategoria D 3',
+      'Kategoria D+E 2','Kategoria D, D+E 1','Kategoria D, D+E 2',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria D',
+      'Program szkolenia kategoria D','Program szkolenia kategoria D+E'],
+  T: ['Kategoria T','Kategoria T 2','Kategoria T 3',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria T',
+      'Program szkolenia kategoria T'],
+  P: ['Pozwolenie 1','Pozwolenie 2','Pozwolenie 3','Pozwolenie Pozwolenie 2',
+      'Technika kierowania pojazdem i obsługa pojazdu kategoria Pozwolenie',
+      'Program szkolenia Pozwolenie']
+};
+
 // ===================== LOSOWANIE ZESTAWU =====================
 function losujZestaw(kat) {
   const cfg = getConfig(kat);
-  // INJ = jedna wspólna baza dla wszystkich kategorii instruktorów
-  // Kategoria określa tylko liczbę pytań i punktację, nie filtruje tematów
-  let pula = QUESTIONS.filter(q => q.klucz !== '?');
+  // Zbuduj listę dozwolonych tematów dla wybranej kategorii
+  const dozwolone = new Set([...TEMATY_WSPOLNE, ...(TEMATY_KAT[kat] || [])]);
+  let pula = QUESTIONS.filter(q => q.klucz !== '?' && dozwolone.has(q.temat));
 
   // Przetasuj Fisher-Yates
   for (let i = pula.length-1; i>0; i--) {
