@@ -273,8 +273,9 @@ document.getElementById('inp-pesel').addEventListener('input', updateStartBtn);
 // ===================== LOSOWANIE ZESTAWU =====================
 function losujZestaw(kat) {
   const cfg = getConfig(kat);
-  // Pula: wszystkie pytania ze zrozumiałą treścią (pomijamy obrazkowe dla symulatora)
-  let pula = QUESTIONS.filter(q => q.tresc && q.tresc.trim() && q.klucz !== '?');
+  // INJ = jedna wspólna baza dla wszystkich kategorii instruktorów
+  // Kategoria określa tylko liczbę pytań i punktację, nie filtruje tematów
+  let pula = QUESTIONS.filter(q => q.klucz !== '?');
 
   // Przetasuj Fisher-Yates
   for (let i = pula.length-1; i>0; i--) {
@@ -623,13 +624,13 @@ async function loadQuestions() {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    const ds = new DecompressionStream('deflate-raw');
+    const ds = new DecompressionStream('deflate');
     const writer = ds.writable.getWriter();
     const reader = ds.readable.getReader();
 
     // zlib ma 2-bajtowy nagłówek i 4-bajtowy checksum na końcu
     // Przekazujemy raw deflate (pomijamy 2 bajty nagłówka zlib)
-    writer.write(bytes.slice(2, bytes.length - 4));
+    writer.write(bytes);
     writer.close();
 
     const chunks = [];
