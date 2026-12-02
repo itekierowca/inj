@@ -421,7 +421,9 @@ function showQuestion() {
   tEl.textContent = tresc;
   if (q.img) {
     const im = document.createElement('img');
-    im.src = `pictures/${q.lp}.png`;
+    // Ilustracje leżą w folderze images/ (GitHub) albo pictures/ (starsza nazwa)
+    im.onerror = () => { im.onerror = null; im.src = `pictures/${q.lp}.png`; };
+    im.src = `images/${q.lp}.png`;
     im.alt = `Ilustracja do pytania Lp. ${q.lp}`;
     im.style.cssText = 'display:block;max-width:100%;margin-top:12px;border-radius:6px';
     tEl.appendChild(im);
