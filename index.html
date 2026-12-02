@@ -271,63 +271,94 @@ document.getElementById('inp-name').addEventListener('input', updateStartBtn);
 document.getElementById('inp-pesel').addEventListener('input', updateStartBtn);
 
 // ===================== TEMATY PER KATEGORIA =====================
-const TEMATY_WSPOLNE = new Set([
-  'Bezpieczeństwo ruchu drogowego','Metodyka nauczania','Przepisy ruchu drogowego',
-  'Psychologia 1','Psychologia 2','Psychologia 3','Szkolenie kandydatów',
-  'Proces nauczania 1','Proces nauczania 2','Technika i taktyka jazdy',
-  'Technika kierowania pojazdem i obsługa pojazdu','Wszystkie kategorie',
-  'Omijanie 2','Pierwszeństwo przejazdu','Prędkość 2','Używanie świateł i sygnałów',
-  'Wymijanie 1','Wyprzedzanie 3','Włączanie się do ruchu',
-  'Zachowanie przy znakach drogowych','Program szkolenia 3',
-  'kategorie','przejazdu','ruchu'
-]);
+const TEMATY_WSPOLNE = new Set(["Bezpieczeństwo ruchu drogowego", "Metodyka nauczania", "Proces nauczania", "Szkolenie kandydatów", "Psychologia", "Przepisy ruchu drogowego", "Technika i taktyka jazdy", "Technika kierowania pojazdem i obsługa pojazdu", "Wszystkie kategorie", "Omijanie", "Pierwszeństwo przejazdu", "Prędkość", "Używanie świateł i sygnałów", "Wymijanie", "Wyprzedzanie", "Włączanie się do ruchu", "Zachowanie przy znakach drogowych"]);
 const TEMATY_KAT = {
-  A: ['Kategoria A 1','Kategoria A 2','Kategoria A 3',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria A',
-      'Program szkolenia kategoria A'],
-  B: ['Kategoria B 1','Kategoria B 2','Kategoria B 3','Kategoria B+E 2',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria B',
-      'Program szkolenia kategoria B','Program szkolenia kategoria B+E'],
-  C: ['Kategoria C 1','Kategoria C 2','Kategoria C 3',
-      'Kategoria C+C+E 1','Kategoria C+C+E 2','Kategoria C+E 2',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria C',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria C+E',
-      'Program szkolenia kategoria C','Program szkolenia kategoria C+E'],
-  D: ['Kategoria D 1','Kategoria D 2','Kategoria D 3',
-      'Kategoria D+E 2','Kategoria D, D+E 1','Kategoria D, D+E 2',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria D',
-      'Program szkolenia kategoria D','Program szkolenia kategoria D+E'],
-  T: ['Kategoria T','Kategoria T 2','Kategoria T 3',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria T',
-      'Program szkolenia kategoria T'],
-  P: ['Pozwolenie 1','Pozwolenie 2','Pozwolenie 3','Pozwolenie Pozwolenie 2',
-      'Technika kierowania pojazdem i obsługa pojazdu kategoria Pozwolenie',
-      'Program szkolenia Pozwolenie']
+ "A": [
+  "Kategoria A",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria A",
+  "Program szkolenia kategoria A"
+ ],
+ "B": [
+  "Kategoria B",
+  "Kategoria B+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria B",
+  "Program szkolenia kategoria B",
+  "Program szkolenia kategoria B+E"
+ ],
+ "B+E": [
+  "Kategoria B",
+  "Kategoria B+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria B",
+  "Program szkolenia kategoria B",
+  "Program szkolenia kategoria B+E"
+ ],
+ "C": [
+  "Kategoria C",
+  "Kategoria C+C+E",
+  "Kategoria C+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria C",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria C+E",
+  "Program szkolenia kategoria C",
+  "Program szkolenia kategoria C+E"
+ ],
+ "C+E": [
+  "Kategoria C",
+  "Kategoria C+C+E",
+  "Kategoria C+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria C",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria C+E",
+  "Program szkolenia kategoria C",
+  "Program szkolenia kategoria C+E"
+ ],
+ "D": [
+  "Kategoria D",
+  "Kategoria D+E",
+  "Kategoria D, D+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria D",
+  "Program szkolenia kategoria D",
+  "Program szkolenia kategoria D+E"
+ ],
+ "D+E": [
+  "Kategoria D",
+  "Kategoria D+E",
+  "Kategoria D, D+E",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria D",
+  "Program szkolenia kategoria D",
+  "Program szkolenia kategoria D+E"
+ ],
+ "T": [
+  "Kategoria T",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria T",
+  "Program szkolenia kategoria T"
+ ],
+ "Pozwolenie": [
+  "Pozwolenie",
+  "Kategoria P",
+  "Technika kierowania pojazdem i obsługa pojazdu kategoria Pozwolenie",
+  "Program szkolenia Pozwolenie"
+ ]
 };
 
 // ===================== LOSOWANIE ZESTAWU =====================
+function tasuj(t) {
+  for (let i = t.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [t[i],t[j]] = [t[j],t[i]];
+  }
+  return t;
+}
 function losujZestaw(kat) {
   const cfg = getConfig(kat);
-  // Zbuduj listę dozwolonych tematów dla wybranej kategorii
   const dozwolone = new Set([...TEMATY_WSPOLNE, ...(TEMATY_KAT[kat] || [])]);
-  let pula = QUESTIONS.filter(q => q.klucz !== '?' && dozwolone.has(q.temat));
-
-  // Przetasuj Fisher-Yates
-  for (let i = pula.length-1; i>0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [pula[i],pula[j]] = [pula[j],pula[i]];
+  // Pytania bez klucza w katalogu źródłowym są pomijane
+  const pula = QUESTIONS.filter(q => q.klucz && dozwolone.has(q.temat));
+  // Losowanie według wag z katalogu: tyle pytań za 3, 2 i 1 pkt, ile przewiduje zestaw
+  const wybrane = [];
+  for (const w of [3,2,1]) {
+    const ile = cfg.wagi.filter(x => x === w).length;
+    wybrane.push(...tasuj(pula.filter(q => q.waga === w)).slice(0, ile));
   }
-
-  const wybrane = pula.slice(0, cfg.n);
-
-  // Przypisz wagi (przetasowane wagi do pytań)
-  const wagi = [...cfg.wagi];
-  for (let i = wagi.length-1; i>0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [wagi[i],wagi[j]] = [wagi[j],wagi[i]];
-  }
-
-  return wybrane.map((q,i) => ({...q, waga: wagi[i]}));
+  return tasuj(wybrane);
 }
 
 // ===================== START TESTU =====================
@@ -387,13 +418,13 @@ function showQuestion() {
   const tresc = q.tresc.trim();
   const tEl = document.getElementById('q-tresc');
   tEl.classList.remove('img-hint');
-  if (tresc) {
-    tEl.textContent = tresc;
-  } else if (q.img) {
-    tEl.innerHTML = `<img src="data:image/png;base64,${q.img}" style="max-width:100%;border-radius:8px;margin-bottom:4px" alt="Pytanie graficzne Lp.${q.lp}">`;
-  } else {
-    tEl.textContent = '[Pytanie graficzne — Lp. '+q.lp+']';
-    tEl.classList.add('img-hint');
+  tEl.textContent = tresc;
+  if (q.img) {
+    const im = document.createElement('img');
+    im.src = `pictures/${q.lp}.png`;
+    im.alt = `Ilustracja do pytania Lp. ${q.lp}`;
+    im.style.cssText = 'display:block;max-width:100%;margin-top:12px;border-radius:6px';
+    tEl.appendChild(im);
   }
 
   // Odpowiedzi
