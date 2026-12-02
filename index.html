@@ -347,11 +347,45 @@ function tasuj(t) {
   }
   return t;
 }
+// Rozporządzenie MI z 25.06.2019 r. (Dz.U. poz. 1200): test dla kat. T i pozwolenia
+// nie obejmuje techniki i taktyki jazdy.
+const BEZ_TAKTYKI = new Set(['T','Pozwolenie']);
+const GRUPA_KAT = {'A':'A','B':'B','B+E':'B','C':'C','C+E':'C','D':'D','D+E':'D','T':'T','Pozwolenie':'P'};
+const POJAZDY = {
+  A: /motocykl|motorower|jednoślad/,
+  B: /samoch\S* osobow/,
+  C: /ciężarow|tachograf|naczep|siodłow/,
+  D: /autobus/,
+  T: /rolnicz|wolnobieżn/,
+  P: /tramwaj|motornicz/
+};
+// Których kategorii dotyczy pytanie z działu wspólnego (według treści pytania).
+// Pusty zbiór = pytanie ogólne, dobre dla każdej kategorii.
+function grupyPytania(q) {
+  const g = new Set();
+  const t = (q.tresc || '').toLowerCase();
+  for (const k in POJAZDY) if (POJAZDY[k].test(t)) g.add(k);
+  const re = /kategori/gi; let m;
+  while ((m = re.exec(q.tresc || '')) !== null) {
+    const frag = q.tresc.slice(m.index, m.index + 60);
+    const tok = frag.match(/(?<![A-Za-z0-9])(AM|A1|A2|A|B1|B|C1|C|D1|D|T)(?![a-z0-9])/g) || [];
+    tok.forEach(x => g.add(x[0]));
+  }
+  return g;
+}
 function losujZestaw(kat) {
   const cfg = getConfig(kat);
-  const dozwolone = new Set([...TEMATY_WSPOLNE, ...(TEMATY_KAT[kat] || [])]);
+  const grupa = GRUPA_KAT[kat] || kat;
+  const wlasne = new Set(TEMATY_KAT[kat] || []);
   // Pytania bez klucza w katalogu źródłowym są pomijane
-  const pula = QUESTIONS.filter(q => q.klucz && dozwolone.has(q.temat));
+  const pula = QUESTIONS.filter(q => {
+    if (!q.klucz) return false;
+    if (wlasne.has(q.temat)) return true;
+    if (!TEMATY_WSPOLNE.has(q.temat)) return false;
+    if (q.temat === 'Technika i taktyka jazdy' && BEZ_TAKTYKI.has(kat)) return false;
+    const g = grupyPytania(q);
+    return g.size === 0 || g.has(grupa);
+  });
   // Losowanie według wag z katalogu: tyle pytań za 3, 2 i 1 pkt, ile przewiduje zestaw
   const wybrane = [];
   for (const w of [3,2,1]) {
